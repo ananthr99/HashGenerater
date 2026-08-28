@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hash Key Worksheet</title>
+<style>
+  :root{
+    --paper:#faf7f0;
+    --line:#d8cfba;
+    --ink:#2b2620;
+    --ink-soft:#6b6255;
+    --accent:#8a3324;
+    --accent-soft:#c96a4f;
+    --stage-bg:#f2ede0;
+    --ok:#3c6e4a;
+    --bad:#a4372a;
+    --mono: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:32px 16px 80px;
+    background: repeating-linear-gradient(var(--paper) 0 27px, #f1ecdd 27px 28px);
+    background-color:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    line-height:1.5;
+  }
+  .page{max-width:920px;margin:0 auto;}
+  header{border-bottom:3px solid var(--ink); padding-bottom:14px; margin-bottom:26px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px;}
+  header h1{font-size:1.7rem; margin:0; letter-spacing:0.02em;}
+  header .sub{font-family:var(--mono); font-size:0.78rem; color:var(--ink-soft);}
+  .worksheet-count{font-family:var(--mono); font-size:0.8rem; color:var(--ink-soft); border:1px solid var(--line); padding:4px 10px; border-radius:3px; background:#fff8;}
+
+  .card{
+    background:#fffdf9;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:20px 22px;
+    margin-bottom:26px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.03);
+  }
+  .form-grid{display:grid; grid-template-columns: repeat(4, 1fr); gap:14px 16px;}
+  @media (max-width:720px){ .form-grid{grid-template-columns: repeat(2,1fr);} }
+  .field label{display:block; font-family:var(--mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-bottom:4px;}
+  .field input{
+    width:100%; padding:8px 9px; font-family:var(--mono); font-size:0.88rem;
+    border:1px solid var(--line); border-radius:3px; background:#fffef9; color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--accent-soft); outline-offset:1px;}
+  .actions{margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  button{
+    font-family:var(--mono); font-size:0.85rem; letter-spacing:0.02em;
+    padding:10px 18px; border-radius:3px; cursor:pointer; border:1px solid var(--ink);
+  }
+  .btn-primary{background:var(--accent); color:#fff8f2; border-color:var(--accent);}
+  .btn-primary:hover{background:#732a1e;}
+  .btn-ghost{background:transparent; color:var(--ink);}
+  .btn-ghost:hover{background:#efe9da;}
+  .hint{font-family:var(--mono); font-size:0.72rem; color:var(--ink-soft);}
+
+  .worksheet{border-top:3px double var(--ink); padding-top:18px; margin-top:6px;}
+  .worksheet h2{
+    font-size:1.05rem; margin:0 0 4px; display:flex; align-items:baseline; gap:10px;
+  }
+  .worksheet h2 .num{
+    font-family:var(--mono); background:var(--ink); color:var(--paper);
+    padding:2px 9px; border-radius:2px; font-size:0.85rem;
+  }
+  .worksheet .given{font-family:var(--mono); font-size:0.78rem; color:var(--ink-soft); margin-bottom:16px;}
+
+  .step{margin:14px 0 22px; padding-left:14px; border-left:2px solid var(--line);}
+  .step-title{font-weight:bold; font-size:0.98rem; margin-bottom:4px;}
+  .step-title .label{color:var(--accent); font-family:var(--mono); font-size:0.8rem; margin-right:8px;}
+  .step-desc{color:var(--ink-soft); font-size:0.86rem; margin-bottom:8px;}
+  .formula{
+    font-family:var(--mono); background:var(--stage-bg); border:1px solid var(--line);
+    border-radius:3px; padding:8px 12px; margin:6px 0; font-size:0.83rem; overflow-x:auto; white-space:pre;
+  }
+  .working{font-family:var(--mono); font-size:0.78rem; color:var(--ink); background:#fff; border:1px dashed var(--line); border-radius:3px; padding:8px 10px; margin:6px 0; overflow-x:auto;}
+  .working table{border-collapse:collapse; font-size:0.76rem; width:100%;}
+  .working th,.working td{border-bottom:1px solid var(--line); padding:3px 8px; text-align:right; white-space:nowrap;}
+  .working th:first-child, .working td:first-child{text-align:left;}
+  .working-scroll{max-height:220px; overflow-y:auto;}
+  .result{
+    font-family:var(--mono); font-size:0.86rem; margin-top:6px; padding:8px 12px;
+    background:#eef4ee; border-left:3px solid var(--ok); border-radius:2px; word-break:break-all;
+  }
+  .final{
+    margin-top:20px; padding:16px 18px; background:#fdf6ee; border:2px solid var(--accent);
+    border-radius:4px;
+  }
+  .final .flabel{font-family:var(--mono); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin-bottom:6px;}
+  .final .hash{font-family:var(--mono); font-size:0.92rem; word-break:break-all; color:var(--ink);}
+  .final .copy{margin-top:10px;}
+
+  .verify-row{margin-top:14px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;}
+  .verify-row .field{flex:1; min-width:260px;}
+  .verify-badge{font-family:var(--mono); font-size:0.78rem; padding:5px 10px; border-radius:3px; border:1px solid var(--line);}
+  .verify-badge.ok{background:#eef4ee; color:var(--ok); border-color:var(--ok);}
+  .verify-badge.bad{background:#fbeceb; color:var(--bad); border-color:var(--bad);}
+
+  .toggle{font-family:var(--mono); font-size:0.72rem; color:var(--accent); cursor:pointer; text-decoration:underline; display:inline-block; margin-top:2px;}
+  details summary{cursor:pointer; font-family:var(--mono); font-size:0.78rem; color:var(--accent-soft);}
+  footer{text-align:center; font-family:var(--mono); font-size:0.7rem; color:var(--ink-soft); margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <h1>Hash Key Worksheet</h1>
+      <div class="sub">step-by-step derivation &middot; dates are raw epoch seconds, no day conversion</div>
+    </div>
+    <div class="worksheet-count" id="wsCount">0 worksheets</div>
+  </header>
+
+  <div class="card">
+    <div class="form-grid">
+      <div class="field"><label>Customer ID</label><input id="in_cust" value="ATC"></div>
+      <div class="field"><label>On Air Date (Epoch Sec)</label><input id="in_onair" value="1483228800" placeholder="epoch seconds" inputmode="numeric"></div>
+      <div class="field"><label>Site Count</label><input id="in_sites" value="4000" inputmode="numeric"></div>
+      <div class="field"><label>Company Name</label><input id="in_company" value="invendis"></div>
+      <div class="field"><label>Country</label><input id="in_country" value="africa"></div>
+      <div class="field"><label>Product</label><input id="in_product" value="pizgloria"></div>
+      <div class="field"><label>Expiry Date (Epoch Sec)</label><input id="in_expiry" value="1893456000" placeholder="epoch seconds" inputmode="numeric"></div>
+      <div class="field"><label>TZ Offset (sec)</label><input id="in_tz" value="0" inputmode="numeric"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="addWorksheet()">Work this example</button>
+      <button class="btn-ghost" onclick="clearAll()">Clear all worksheets</button>
+      <span class="hint">Each click adds a new numbered worksheet below — do as many examples as you like.</span>
+    </div>
+  </div>
+
+  <div id="worksheets"></div>
+
+  <footer>Runs entirely in this page — no data leaves your browser. SHA-512 computed via the browser's native Web Crypto API.</footer>
+</div>
+
+<script>
+const P = 131n;
+const M = (1n << 61n) - 1n;
+const W = {W1:1000000007n, W2:998244353n, W3:999999937n, W4:100000007n,
+           W5:100000019n, W6:100000037n, W7:100000039n, W8:100000049n};
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function canonStr(s){ return s.trim().toLowerCase(); }
+
+function epochSeconds(val){
+  // On Air Date / Expiry Date are now taken as-is: the caller sends
+  // epoch seconds directly, no date-string parsing or day conversion.
+  return BigInt(parseInt(val || '0', 10));
+}
+
+function rollHashSteps(s){
+  let h = 0n, ppow = 1n;
+  const rows = [];
+  for (const ch of s){
+    const code = BigInt(ch.codePointAt(0));
+    const term = (code * ppow) % M;
+    h = (h + term) % M;
+    rows.push({ch, code, ppow, term, running:h});
+    ppow = (ppow * P) % M;
+  }
+  return {value:h, rows};
+}
+
+function rotl(x, r, bits=61n){
+  const mask = (1n<<bits)-1n;
+  x = x & mask;
+  const left = (x << r) & mask;
+  const right = x >> (bits - r);
+  return (left | right) & mask;
+}
+
+async function sha512Hex(msg){
+  const enc = new TextEncoder().encode(msg);
+  const buf = await crypto.subtle.digest('SHA-512', enc);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function rollTable(rows, fieldLabel){
+  let rowsHtml = rows.map((r,i)=>
+    `<tr><td>${i}</td><td>${esc(r.ch)}</td><td>${r.code}</td><td>${r.ppow}</td><td>${r.term}</td><td>${r.running}</td></tr>`
+  ).join('');
+  return `<details>
+    <summary>show character-by-character working for "${esc(fieldLabel)}" (${rows.length} chars)</summary>
+    <div class="working working-scroll"><table>
+      <tr><th>i</th><th>char</th><th>ASCII</th><th>P^i mod M</th><th>term = ASCII&middot;P^i mod M</th><th>running sum mod M</th></tr>
+      ${rowsHtml}
+    </table></div>
+  </details>`;
+}
+
+let wsIndex = 0;
+
+async function addWorksheet(){
+  wsIndex++;
+  const cust = document.getElementById('in_cust').value || '';
+  const onair = document.getElementById('in_onair').value || '';
+  const sites = document.getElementById('in_sites').value || '0';
+  const company = document.getElementById('in_company').value || '';
+  const country = document.getElementById('in_country').value || '';
+  const product = document.getElementById('in_product').value || '';
+  const expiry = document.getElementById('in_expiry').value || '';
+  const tz = document.getElementById('in_tz').value || '0';
+
+  const container = document.createElement('div');
+  container.className = 'worksheet';
+  container.id = 'ws_' + wsIndex;
+  container.innerHTML = `<h2><span class="num">#${wsIndex}</span> Worked example</h2>
+    <div class="given">Given: Customer ID="${esc(cust)}", On Air Date="${esc(onair)}", Site Count=${esc(sites)}, Company="${esc(company)}", Country="${esc(country)}", Product="${esc(product)}", Expiry Date="${esc(expiry)}", TZ Offset=${esc(tz)}</div>
+    <div class="body">Computing&hellip;</div>`;
+  document.getElementById('worksheets').prepend(container);
+  document.getElementById('wsCount').textContent = wsIndex + (wsIndex===1 ? ' worksheet' : ' worksheets');
+
+  try{
+    // ---- Stage 1: Canonicalize ----
+    const c1 = canonStr(cust);
+    const c2 = epochSeconds(onair);
+    const c3 = BigInt(parseInt(sites||'0',10));
+    const c4 = canonStr(company);
+    const c5 = canonStr(country);
+    const c6 = canonStr(product);
+    const c7 = epochSeconds(expiry);
+    const c8 = BigInt(parseInt(tz||'0',10));
+
+    // ---- Stage 2: Rolling hash ----
+    const Hc = rollHashSteps(c1);
+    const Hco = rollHashSteps(c4);
+    const Hcn = rollHashSteps(c5);
+    const Hp = rollHashSteps(c6);
+
+    // ---- Stage 3: Weighted equation ----
+    const terms = [
+      {label:'H_cust &middot; W1', val:c1?Hc.value:0n, w:W.W1, name:'H_cust'},
+      {label:'c2 &middot; W2', val:c2, w:W.W2, name:'c2'},
+      {label:'c3 &middot; W3', val:c3, w:W.W3, name:'c3'},
+      {label:'H_company &middot; W4', val:Hco.value, w:W.W4, name:'H_company'},
+      {label:'H_country &middot; W5', val:Hcn.value, w:W.W5, name:'H_country'},
+      {label:'H_product &middot; W6', val:Hp.value, w:W.W6, name:'H_product'},
+      {label:'c7 &middot; W7', val:c7, w:W.W7, name:'c7'},
+      {label:'c8 &middot; W8', val:c8, w:W.W8, name:'c8'},
+    ];
+    let e0 = 0n;
+    const e0rows = [];
+    for (const t of terms){
+      const term = (t.val * t.w) % M;
+      e0 = (e0 + term) % M;
+      e0rows.push({...t, term, running:e0});
+    }
+
+    // ---- Stage 4: Non-linear mix ----
+    const r1 = rotl(e0, 17n);
+    const r2 = rotl(c7, 29n);
+    const prod = c3 * c2;
+    let e = (r1 ^ r2 ^ prod) % M;
+    if (e < 0n) e += M;
+
+    // ---- Stage 5: Message ----
+    const message = [c1,c2,c3,c4,c5,c6,c7,c8,e].join('|');
+
+    // ---- Stage 6: SHA-512 ----
+    let hash;
+    try{
+      hash = await sha512Hex(message);
+    }catch(err){
+      hash = null;
+    }
+
+    const body = document.createElement('div');
+    body.innerHTML = `
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 1</span>Canonicalize each parameter</div>
+        <div class="step-desc">Trim + lowercase strings; On Air Date / Expiry Date arrive as epoch seconds already and are used directly — no date parsing or days-since-epoch conversion; other integers used as-is.</div>
+        <div class="formula">c1 = lower(trim("${esc(cust)}"))            = "${esc(c1)}"
+c2 = int("${esc(onair)}")   (epoch seconds, used as-is) = ${c2}
+c3 = int("${esc(sites)}")                    = ${c3}
+c4 = lower(trim("${esc(company)}"))          = "${esc(c4)}"
+c5 = lower(trim("${esc(country)}"))          = "${esc(c5)}"
+c6 = lower(trim("${esc(product)}"))          = "${esc(c6)}"
+c7 = int("${esc(expiry)}")   (epoch seconds, used as-is) = ${c7}
+c8 = int("${esc(tz)}")                       = ${c8}</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 2</span>Polynomial rolling hash (string &rarr; integer)</div>
+        <div class="step-desc">H(s) = ( &Sigma; ASCII(s<sub>i</sub>)&middot;131<sup>i</sup> ) mod M, where M = 2<sup>61</sup>&minus;1 = 2305843009213693951. Applied to the 4 string fields (c1, c4, c5, c6) — c2, c3, c7, c8 are already numeric and skip this stage.</div>
+        <div class="result">H_cust("${esc(c1)}")    = ${Hc.value}</div>
+        ${rollTable(Hc.rows, c1)}
+        <div class="result">H_company("${esc(c4)}") = ${Hco.value}</div>
+        ${rollTable(Hco.rows, c4)}
+        <div class="result">H_country("${esc(c5)}") = ${Hcn.value}</div>
+        ${rollTable(Hcn.rows, c5)}
+        <div class="result">H_product("${esc(c6)}") = ${Hp.value}</div>
+        ${rollTable(Hp.rows, c6)}
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 3</span>Weighted modular equation</div>
+        <div class="step-desc">Each of the 8 values (4 rolling hashes + 4 raw integers) is multiplied by its own large-prime weight, summed, and reduced mod M — running total shown after each term is added.</div>
+        <div class="working"><table>
+          <tr><th>term</th><th>value</th><th>weight</th><th>value&middot;weight mod M</th><th>running sum mod M</th></tr>
+          ${e0rows.map(r=>`<tr><td>${r.label}</td><td>${r.val}</td><td>${r.w}</td><td>${r.term}</td><td>${r.running}</td></tr>`).join('')}
+        </table></div>
+        <div class="result">E0 = ${e0}</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 4</span>Non-linear mixing (avalanche step)</div>
+        <div class="step-desc">E = ( rotl(E0,17) &oplus; rotl(c7,29) &oplus; (c3&middot;c2) ) mod M &mdash; bit-rotation + XOR so a 1-bit input change flips roughly half the output bits.</div>
+        <div class="formula">rotl(E0, 17) = ${r1}
+rotl(c7, 29) = ${r2}
+c3 &middot; c2  = ${c3} &middot; ${c2} = ${prod}</div>
+        <div class="result">E = ${r1} &oplus; ${r2} &oplus; ${prod}  (mod M)  =  ${e}</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 5</span>Canonical message assembly</div>
+        <div class="step-desc">All 8 canonical fields + E, joined with "|".</div>
+        <div class="result" style="word-break:break-all;">${esc(message)}</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="label">STAGE 6</span>SHA-512</div>
+        <div class="step-desc">HashKey = SHA-512(Message) — the standard FIPS 180-4 one-way hash function, computed here via the browser's native Web Crypto API (same algorithm your Python tool uses via hashlib).</div>
+      </div>
+
+      <div class="final">
+        <div class="flabel">Final Hash Key</div>
+        <div class="hash" id="hash_${wsIndex}">${hash ? esc(hash) : '<span style="color:var(--bad)">SHA-512 unavailable in this context (try opening the file via http/https rather than double-clicking it, or use a modern browser).</span>'}</div>
+        ${hash ? `<div class="copy"><button class="btn-ghost" onclick="copyHash(${wsIndex})">Copy hash</button></div>` : ''}
+        <div class="verify-row">
+          <div class="field">
+            <label>Optional: paste an expected hash to verify</label>
+            <input id="verify_${wsIndex}" placeholder="paste hash from HashGenerator.py or Excel here" oninput="checkVerify(${wsIndex}, '${hash||''}')">
+          </div>
+          <span class="verify-badge" id="badge_${wsIndex}" style="display:none;"></span>
+        </div>
+      </div>
+    `;
+    container.querySelector('.body').replaceWith(body);
+  }catch(err){
+    container.querySelector('.body').innerHTML = `<div class="result" style="border-color:var(--bad); background:#fbeceb;">Error: ${esc(err.message)}. Check On Air Date / Expiry Date are entered as plain epoch-second integers.</div>`;
+  }
+}
+
+function copyHash(i){
+  const text = document.getElementById('hash_'+i).textContent;
+  navigator.clipboard.writeText(text);
+}
+
+function checkVerify(i, hash){
+  const val = document.getElementById('verify_'+i).value.trim().toLowerCase();
+  const badge = document.getElementById('badge_'+i);
+  if (!val){ badge.style.display='none'; return; }
+  badge.style.display='inline-block';
+  if (val === hash.toLowerCase()){
+    badge.textContent = 'Matches ✓';
+    badge.className = 'verify-badge ok';
+  } else {
+    badge.textContent = 'Does not match ✗';
+    badge.className = 'verify-badge bad';
+  }
+}
+
+function clearAll(){
+  document.getElementById('worksheets').innerHTML = '';
+  wsIndex = 0;
+  document.getElementById('wsCount').textContent = '0 worksheets';
+}
+
+// seed one worksheet on load
+addWorksheet();
+</script>
+</body>
+</html>
